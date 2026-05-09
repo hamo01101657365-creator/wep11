@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - UniWork</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .earning-bar { height:8px;border-radius:99px;background:var(--bg-input);overflow:hidden; }
+    .earning-fill { height:100%;border-radius:99px;background:linear-gradient(to left,var(--primary),var(--secondary));transition:width 1s ease; }
+    .mini-chart { display:flex;align-items:flex-end;gap:4px;height:60px; }
+    .chart-bar { flex:1;border-radius:4px 4px 0 0;background:var(--primary);opacity:0.15;transition:opacity 0.2s,height 1s ease;min-width:8px; }
+    .chart-bar.active { opacity:1; }
+    .chart-bar:hover { opacity:0.85;cursor:pointer; }
+    .activity-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <div class="page-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div style="padding:12px;margin-bottom:8px;">
+        <div id="sidebar-user" style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(99,102,241,0.06);border-radius:var(--radius);margin-bottom:16px;"></div>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="showSection('overview', this)"><span class="icon">📊</span> نظرة عامة</a></li>
+        <li><a href="#" onclick="showSection('gigs', this)"><span class="icon">🛍️</span> خدماتي</a></li>
+        <li><a href="#" onclick="showSection('orders', this)"><span class="icon">📦</span> الطلبات الواردة</a></li>
+        <li><a href="#" onclick="showSection('earnings', this)"><span class="icon">💰</span> الأرباح</a></li>
+        <li><a href="#" onclick="showSection('analytics', this)"><span class="icon">📈</span> الإحصائيات</a></li>
+        <li><a href="chat.html"><span class="icon">💬</span> الرسائل</a></li>
+        <li><a href="profile.html"><span class="icon">👤</span> ملفي الشخصي</a></li>
+      </ul>
+      <div class="divider"></div>
+      <ul class="sidebar-menu">
+        <li><a href="create-service.html"><span class="icon">➕</span> إضافة خدمة</a></li>
+        <li><a href="#" onclick="Auth.logout()"><span class="icon">🚪</span> تسجيل الخروج</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="page-content">
+      <!-- OVERVIEW -->
+      <div id="section-overview">
+        <div class="dash-header animate-fade-in-up opacity-0">
+          <div class="dash-welcome">مرحباً بعودتك 👋</div>
+          <div class="dash-name" id="dash-name">محمد الأحمدي</div>
+          <div class="dash-stats-row" id="dash-header-stats"></div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="dash-grid" id="kpi-cards"></div>
+
+        <!-- Charts Row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;" id="charts-row">
+          <!-- Earnings Chart -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <div style="font-weight:800;font-size:15px;">الأرباح الشهرية 💰</div>
+              <select style="font-size:12px;border:1px solid var(--border);border-radius:6px;padding:4px 8px;background:var(--bg-input);color:var(--text-secondary);">
+                <option>2026</option><option>2025</option>
+              </select>
+            </div>
+            <div class="mini-chart" id="earn-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;">
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;">يناير</div>
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;">فبراير</div>
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;">مارس</div>
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;">أبريل</div>
+              <div style="font-size:10px;color:var(--text-muted);text-align:center;">مايو</div>
+            </div>
+          </div>
+          <!-- Orders by category -->
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:16px;">الطلبات حسب الخدمة 📊</div>
+            <div id="orders-by-cat" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+
+        <!-- Recent activity -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:16px;">آخر الطلبات 📦</div>
+            <div id="recent-orders-list"></div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:16px;">النشاط الأخير 🔔</div>
+            <div id="activity-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GIGS -->
+      <div id="section-gigs" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div style="font-size:20px;font-weight:900;">خدماتي 🛍️</div>
+            <div style="font-size:13px;color:var(--text-muted);">إدارة جميع خدماتك المعروضة</div>
+          </div>
+          <a href="create-service.html" class="btn btn-primary">+ إضافة خدمة جديدة</a>
+        </div>
+        <div class="gig-grid" id="my-gigs-grid"></div>
+      </div>
+
+      <!-- ORDERS (incoming) -->
+      <div id="section-orders" style="display:none;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:20px;font-weight:900;">الطلبات الواردة 📦</div>
+          <div style="font-size:13px;color:var(--text-muted);">الطلبات التي تلقيتها من العملاء</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;" id="order-status-tabs"></div>
+        <div id="incoming-orders-list"></div>
+      </div>
+
+      <!-- EARNINGS -->
+      <div id="section-earnings" style="display:none;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:20px;font-weight:900;">الأرباح والمدفوعات 💰</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;" id="earn-kpi"></div>
+        <div class="card" style="margin-bottom:20px;">
+          <div style="font-weight:800;font-size:16px;margin-bottom:20px;">سجل المدفوعات</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الطلب</th><th>الخدمة</th><th>العميل</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+              <tbody id="payments-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;font-size:16px;margin-bottom:16px;">طلب سحب الأرباح</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div class="form-group">
+              <label class="form-label">المبلغ المراد سحبه</label>
+              <input type="number" class="form-input" placeholder="0 ريال" id="withdraw-amount">
+            </div>
+            <div class="form-group">
+              <label class="form-label">طريقة السحب</label>
+              <select class="form-input"><option>تحويل بنكي</option><option>Apple Pay</option><option>STC Pay</option></select>
+            </div>
+          </div>
+          <button class="btn btn-accent" onclick="requestWithdraw()">طلب السحب</button>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="section-analytics" style="display:none;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:20px;font-weight:900;">الإحصائيات والتحليلات 📈</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;" id="analytics-kpi"></div>
+        <div class="card" style="margin-bottom:20px;">
+          <div style="font-weight:800;font-size:16px;margin-bottom:16px;">نسب التحويل</div>
+          <div id="conversion-bars"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;font-size:16px;margin-bottom:16px;">مصادر الزيارات</div>
+          <div id="traffic-sources"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    renderNavbar('');
+    const user = Auth.getUser() || USERS[0];
+
+    // Sidebar user
+    document.getElementById('sidebar-user').innerHTML = `
+      <img src="${user.avatar}" class="avatar avatar-sm">
+      <div><div style="font-weight:800;font-size:13px;">${user.name}</div><div style="font-size:11px;color:var(--accent);">${user.level || 'طالب'}</div></div>`;
+    document.getElementById('dash-name').textContent = user.name;
+
+    // Header stats
+    document.getElementById('dash-header-stats').innerHTML = `
+      <div class="dash-stat-item"><span class="dash-stat-val">2,840</span><span class="dash-stat-lbl">إجمالي الأرباح (ريال)</span></div>
+      <div class="dash-stat-item"><span class="dash-stat-val">124</span><span class="dash-stat-lbl">طلب مكتمل</span></div>
+      <div class="dash-stat-item"><span class="dash-stat-val">4.9 ★</span><span class="dash-stat-lbl">متوسط التقييم</span></div>
+      <div class="dash-stat-item"><span class="dash-stat-val">98%</span><span class="dash-stat-lbl">نسبة الإتمام</span></div>`;
+
+    // KPI Cards
+    const kpis = [
+      { icon:'💰', label:'هذا الشهر', val:'840 ريال', change:'+12%', up:true, color:'rgba(99,102,241,0.12)' },
+      { icon:'📦', label:'طلبات نشطة', val:'3', change:'+2 جديد', up:true, color:'rgba(59,130,246,0.12)' },
+      { icon:'👁️', label:'مشاهدات اليوم', val:'234', change:'+18%', up:true, color:'rgba(245,158,11,0.12)' },
+      { icon:'⭐', label:'التقييم', val:'4.9 / 5', change:'+0.1', up:true, color:'rgba(16,185,129,0.12)' },
+    ];
+    document.getElementById('kpi-cards').innerHTML = kpis.map((k,i) => `
+      <div class="dash-card animate-fade-in-up opacity-0 stagger-${i+1}">
+        <div class="dash-card-icon" style="background:${k.color};">${k.icon}</div>
+        <div><div class="dash-card-val">${k.val}</div><div class="dash-card-lbl">${k.label}</div><div class="dash-card-change ${k.up ? 'change-up' : 'change-down'}">${k.change}</div></div>
+      </div>`).join('');
+
+    // Earnings Chart
+    const earnData = [320, 480, 390, 640, 840];
+    const maxEarn = Math.max(...earnData);
+    document.getElementById('earn-chart').innerHTML = earnData.map((v, i) => `
+      <div class="chart-bar ${i === earnData.length-1 ? 'active' : ''}" style="height:${(v/maxEarn)*100}%;" title="${v} ريال"></div>`).join('');
+
+    // Orders by category
+    const gigStats = [
+      { name: 'تطوير الويب', orders: 67, pct: 70 },
+      { name: 'Flutter', orders: 39, pct: 45 },
+      { name: 'UI/UX', orders: 18, pct: 25 },
+    ];
+    document.getElementById('orders-by-cat').innerHTML = gigStats.map(s => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;">
+          <span>${s.name}</span><span style="color:var(--primary);">${s.orders} طلب</span>
+        </div>
+        <div class="earning-bar"><div class="earning-fill" style="width:0;" data-w="${s.pct}%"></div></div>
+      </div>`).join('');
+
+    // Recent orders
+    const myOrders = ORDERS.filter(o => o.sellerId === user.id || true).slice(0, 3);
+    document.getElementById('recent-orders-list').innerHTML = myOrders.map(o => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);" onclick="window.location.href='orders.html'" style="cursor:pointer;">
+        <img src="${o.gig.image}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.gig.title}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${o.client.name}</div>
+        </div>
+        <span class="badge ${o.status === 'completed' ? 'badge-accent' : o.status === 'in_progress' ? 'badge-info' : 'badge-warning'}" style="font-size:11px;">
+          ${o.status === 'completed' ? 'مكتمل' : o.status === 'in_progress' ? 'جاري' : 'معلق'}
+        </span>
+      </div>`).join('');
+
+    // Activity
+    const activities = [
+      { icon:'🛍️', color:'var(--primary)', text:'طلب جديد من فهد الجاسم', time:'منذ 5 دقائق' },
+      { icon:'💬', color:'var(--info)', text:'رسالة جديدة من نوف', time:'منذ 20 دقيقة' },
+      { icon:'⭐', color:'var(--warning)', text:'تقييم 5 نجوم على خدمة React', time:'منذ ساعة' },
+      { icon:'💰', color:'var(--accent)', text:'تم إيداع 250 ريال', time:'منذ 3 ساعات' },
+    ];
+    document.getElementById('activity-list').innerHTML = activities.map(a => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${a.icon}</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${a.text}</div><div style="font-size:11px;color:var(--text-muted);">${a.time}</div></div>
+      </div>`).join('');
+
+    // Gigs Section
+    const myGigs = GIGS.filter(g => g.sellerId === user.id || true);
+    document.getElementById('my-gigs-grid').innerHTML = myGigs.map((g, i) => `
+      <div class="gig-card card-hover">
+        <div class="gig-card-img-wrap">
+          <img src="${g.image}" class="gig-card-img">
+          ${g.featured ? '<span class="gig-card-badge">⭐ مميز</span>' : ''}
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s;" class="gig-actions">
+            <a href="service-detail.html?id=${g.id}" class="btn btn-ghost btn-sm" style="opacity:0;transition:opacity 0.2s;">عرض</a>
+            <a href="create-service.html" class="btn btn-primary btn-sm" style="opacity:0;transition:opacity 0.2s;">تعديل</a>
+          </div>
+        </div>
+        <div class="gig-card-body">
+          <div class="gig-card-title">${g.title}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+            <span>👁 ${g.orders * 8} مشاهدة</span>
+            <span>🛍️ ${g.orders} طلب</span>
+          </div>
+          <div class="gig-card-footer">
+            <div class="gig-stars">${renderStars(g.rating)}<span style="font-size:11px;color:var(--text-muted);margin-right:3px;">(${g.reviews})</span></div>
+            <div class="gig-price">${g.price} <span>ريال</span></div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    // Orders section
+    let activeOrderStatus = 'all';
+    const statusTabs = [
+      { val:'all', label:'الكل', color:'var(--text-secondary)' },
+      { val:'pending', label:'معلق', color:'var(--warning)' },
+      { val:'in_progress', label:'جاري', color:'var(--info)' },
+      { val:'completed', label:'مكتمل', color:'var(--accent)' },
+    ];
+    document.getElementById('order-status-tabs').innerHTML = statusTabs.map(t => `
+      <button class="chip ${t.val==='all'?'active':''}" onclick="filterIncoming('${t.val}', this)">${t.label}</button>`).join('');
+
+    function filterIncoming(status, btn) {
+      activeOrderStatus = status;
+      document.querySelectorAll('#order-status-tabs .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const filtered = status === 'all' ? ORDERS : ORDERS.filter(o => o.status === status);
+      document.getElementById('incoming-orders-list').innerHTML = filtered.length
+        ? filtered.map(o => `
+          <div class="order-card" onclick="window.location.href='orders.html'">
+            <img src="${o.gig.image}" class="order-img">
+            <div class="order-info">
+              <div class="order-title">${o.gig.title}</div>
+              <div class="order-meta">العميل: ${o.client.name} · الباقة: ${o.package}</div>
+              <div style="margin-top:6px;">
+                <span class="badge ${o.status === 'completed' ? 'badge-accent' : o.status === 'in_progress' ? 'badge-info' : 'badge-warning'}">
+                  ${o.status === 'completed' ? '✅ مكتمل' : o.status === 'in_progress' ? '🔄 جاري' : '⏳ معلق'}
+                </span>
+              </div>
+            </div>
+            <div style="text-align:left;">
+              <div class="order-price">${o.price} ريال</div>
+              <div class="order-date">تسليم: ${o.deliveryDate}</div>
+            </div>
+          </div>`).join('')
+        : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">لا توجد طلبات</div></div>`;
+    }
+    filterIncoming('all');
+
+    // Earnings section
+    document.getElementById('earn-kpi').innerHTML = [
+      { icon:'💰', label:'الإجمالي الكلي', val:'2,840 ريال', color:'rgba(99,102,241,0.1)' },
+      { icon:'📅', label:'هذا الشهر', val:'840 ريال', color:'rgba(16,185,129,0.1)' },
+      { icon:'⏳', label:'قيد المعالجة', val:'250 ريال', color:'rgba(245,158,11,0.1)' },
+      { icon:'✅', label:'تم السحب', val:'1,750 ريال', color:'rgba(59,130,246,0.1)' },
+    ].map(k => `
+      <div class="dash-card">
+        <div class="dash-card-icon" style="background:${k.color}">${k.icon}</div>
+        <div><div class="dash-card-val" style="font-size:18px;">${k.val}</div><div class="dash-card-lbl">${k.label}</div></div>
+      </div>`).join('');
+
+    document.getElementById('payments-table').innerHTML = ORDERS.map(o => `
+      <tr>
+        <td style="font-weight:700;color:var(--primary);">${o.id}</td>
+        <td>${o.gig.title.substring(0,30)}...</td>
+        <td>${o.client.name}</td>
+        <td style="font-weight:800;color:var(--accent);">${o.price} ريال</td>
+        <td>${o.deliveryDate}</td>
+        <td><span class="badge ${o.status==='completed'?'badge-accent':'badge-warning'}">${o.status==='completed'?'مدفوع':'معلق'}</span></td>
+      </tr>`).join('');
+
+    // Analytics
+    document.getElementById('analytics-kpi').innerHTML = [
+      { icon:'👁️', label:'إجمالي المشاهدات', val:'12,453', change:'+23%' },
+      { icon:'🖱️', label:'نسبة النقر', val:'8.4%', change:'+1.2%' },
+      { icon:'🛍️', label:'نسبة التحويل', val:'3.2%', change:'+0.5%' },
+      { icon:'⭐', label:'التقييم المتوسط', val:'4.9', change:'+0.1' },
+    ].map(k => `
+      <div class="dash-card">
+        <div class="dash-card-icon" style="background:rgba(99,102,241,0.1);">${k.icon}</div>
+        <div><div class="dash-card-val" style="font-size:18px;">${k.val}</div><div class="dash-card-lbl">${k.label}</div><div class="dash-card-change change-up">${k.change}</div></div>
+      </div>`).join('');
+
+    document.getElementById('conversion-bars').innerHTML = [
+      { label:'مشاهدة → نقر', pct:8.4, val:'8.4%' },
+      { label:'نقر → إرسال رسالة', pct:42, val:'42%' },
+      { label:'رسالة → طلب', pct:28, val:'28%' },
+    ].map(b => `
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;"><span>${b.label}</span><span style="color:var(--primary);">${b.val}</span></div>
+        <div class="earning-bar"><div class="earning-fill" style="width:0;" data-w="${b.pct}%"></div></div>
+      </div>`).join('');
+
+    document.getElementById('traffic-sources').innerHTML = [
+      { label:'بحث داخلي', pct:55, icon:'🔍' },
+      { label:'توصيات المنصة', pct:28, icon:'⭐' },
+      { label:'مشاركة مباشرة', pct:17, icon:'🔗' },
+    ].map(s => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:20px;">${s.icon}</span>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:700;margin-bottom:4px;">${s.label}</div>
+          <div class="earning-bar"><div class="earning-fill" style="width:0;" data-w="${s.pct}%"></div></div>
+        </div>
+        <span style="font-size:13px;font-weight:800;color:var(--primary);">${s.pct}%</span>
+      </div>`).join('');
+
+    function showSection(name, link) {
+      ['overview','gigs','orders','earnings','analytics'].forEach(s => {
+        document.getElementById(`section-${s}`).style.display = s === name ? 'block' : 'none';
+      });
+      document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+      if (link) link.classList.add('active');
+      if (link) link.closest('li').querySelector('a').classList.add('active');
+      initScrollAnimations();
+      // Animate bars
+      setTimeout(() => {
+        document.querySelectorAll('.earning-fill').forEach(el => {
+          el.style.width = el.getAttribute('data-w') || '0';
+        });
+      }, 100);
+    }
+
+    function requestWithdraw() {
+      const amount = document.getElementById('withdraw-amount').value;
+      if (!amount || +amount <= 0) { Toast.show('يرجى إدخال مبلغ صحيح', 'error'); return; }
+      Toast.show(`تم إرسال طلب سحب ${amount} ريال بنجاح! 💰`);
+    }
+
+    initScrollAnimations();
+    // Animate bars
+    setTimeout(() => {
+      document.querySelectorAll('.earning-fill').forEach(el => el.style.width = el.getAttribute('data-w') || '0');
+    }, 600);
+  </script>
+</body>
+</html>

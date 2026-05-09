@@ -1,0 +1,82 @@
+أريد منك إنشاء مشروع Front-End Web Application كامل واحترافي مشابه لمنصات العمل الحر مثل “مستقل” و“خمسات”، لكن مخصص لطلاب الجامعات لعرض خدماتهم ومهاراتهم.
+
+🎯 الهدف:
+
+إنشاء واجهة مستخدم (UI/UX) لمنصة تربط بين:
+
+الطلاب (Freelancers) لعرض خدماتهم
+العملاء (Users) لتصفح الخدمات وطلبها
+
+⚠️ المطلوب Front-End فقط بدون Backend أو Database حقيقي، مع إمكانية استخدام بيانات وهمية (Mock Data).
+
+🧠 المتطلبات الأساسية:
+1. 👤 واجهة المستخدم (UI فقط):
+تصميم صفحات تسجيل / تسجيل دخول (UI فقط بدون Backend)
+اختيار نوع المستخدم:
+Student (Freelancer)
+Client (Buyer)
+تصميم Dashboard منفصل لكل نوع مستخدم (بدون منطق حقيقي)
+2. 🛍️ صفحة الخدمات (Gigs UI):
+عرض الخدمات بشكل احترافي (Cards Design)
+كل خدمة تحتوي على:
+عنوان الخدمة
+وصف مختصر
+سعر
+صورة
+مدة التنفيذ
+إضافة Animations عند ظهور الخدمات (Fade / Slide)
+3. 📦 واجهة الطلبات (Orders UI فقط):
+عرض قائمة الطلبات بشكل UI فقط
+حالات الطلب:
+Pending
+In Progress
+Completed
+تصميم شكل محادثة داخل الطلب (UI فقط)
+4. ⭐ واجهة التقييمات:
+عرض تقييمات بشكل نجوم (Stars UI)
+عرض تعليقات وهمية (Mock Reviews)
+5. 💬 واجهة الرسائل (Chat UI فقط):
+تصميم واجهة Chat بين المستخدمين (بدون backend)
+رسائل وهمية فقط لتوضيح الشكل
+6. 💳 واجهة الدفع (UI Mock فقط):
+زر “Pay Now”
+حالة “Payment Successful” UI فقط
+🎨 التصميم (UI/UX Requirements):
+تصميم حديث جدًا (Modern UI)
+مستوحى من:
+Fiverr
+Mostaql
+Fully Responsive (Mobile + Tablet + Desktop)
+Dark Mode + Light Mode Toggle
+Animations عند:
+فتح الصفحات
+ظهور الخدمات
+Hover effects على الكروت
+استخدام UI Components منظمة
+⚙️ التقنيات المطلوبة:
+HTML + CSS + JavaScript (Vanilla أو React إذا أمكن)
+لا يوجد Backend
+استخدام Mock Data فقط (Arrays / JSON files)
+يمكن استخدام LocalStorage فقط لحفظ حالة بسيطة (اختياري)
+🧩 الصفحات المطلوبة:
+Home Page
+Login / Register UI
+Services Page
+Service Details Page (UI فقط)
+Create Service Page (UI)
+Student Dashboard (UI)
+Client Dashboard (UI)
+Orders Page (UI)
+Chat Page (UI)
+Profile Page (UI)
+🚀 شروط مهمة:
+المشروع Front-End فقط 100%
+كود منظم Modular
+تقسيم ملفات واضح (components / pages / assets)
+إعادة استخدام Components قدر الإمكان
+عدم وجود أي Backend logic أو API calls حقيقية
+التركيز على التصميم + تجربة المستخدم (UX)
+استخدام بيانات وهمية فقط
+🔥 النتيجة المطلوبة:
+
+أريد مشروع Front-End جاهز للتشغيل، احترافي جدًا، قريب من مستوى مواقع العمل الحر الحقيقية، مع تصميم حديث وتجربة مستخدم ممتازة.

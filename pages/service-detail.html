@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الخدمة - UniWork</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .img-thumb { width:80px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all 0.2s; }
+    .img-thumb.active { border-color:var(--primary); }
+    .pkg-card { border:2px solid var(--border);border-radius:var(--radius-lg);padding:20px;cursor:pointer;transition:var(--transition); }
+    .pkg-card:hover, .pkg-card.selected { border-color:var(--primary);background:rgba(99,102,241,0.04); }
+    .pkg-card.selected .pkg-btn { background:var(--primary);color:white; }
+    .pkg-tabs { display:flex;gap:0;background:var(--bg-input);border-radius:var(--radius);padding:4px;margin-bottom:16px; }
+    .pkg-tab { flex:1;padding:9px;text-align:center;border-radius:var(--radius-sm);font-weight:700;font-size:13px;cursor:pointer;color:var(--text-secondary);transition:var(--transition); }
+    .pkg-tab.active { background:white;color:var(--primary);box-shadow:var(--shadow-sm); }
+    [data-theme="dark"] .pkg-tab.active { background:var(--bg-card); }
+    .faq-item { border-bottom:1px solid var(--border);padding:14px 0; }
+    .faq-q { font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center; }
+    .faq-a { font-size:14px;color:var(--text-secondary);margin-top:10px;line-height:1.7;display:none; }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <div style="padding-top:var(--nav-h);">
+    <div style="max-width:1200px;margin:0 auto;padding:28px 24px;" id="page-content">
+      <div class="empty-state"><div class="empty-icon" style="animation:spin 1s linear infinite;">⚙️</div><div class="empty-title">جاري التحميل...</div></div>
+    </div>
+  </div>
+  <div id="footer-root"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    renderNavbar('services');
+    renderFooter();
+
+    const urlP = new URLSearchParams(window.location.search);
+    const gigId = +urlP.get('id') || 1;
+    const gig = GIGS.find(g => g.id === gigId) || GIGS[0];
+    const gigReviews = REVIEWS.filter(r => r.gigId === gig.id);
+    let selectedPkg = 1;
+    let mainImg = gig.images ? gig.images[0] : gig.image;
+
+    function selectPkg(idx) {
+      selectedPkg = idx;
+      document.querySelectorAll('.pkg-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+      renderPkgDetails(idx);
+    }
+
+    function renderPkgDetails(idx) {
+      const pkg = gig.packages[idx];
+      document.getElementById('pkg-detail').innerHTML = `
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">يبدأ من</div>
+        <div style="font-size:28px;font-weight:900;color:var(--primary);margin-bottom:12px;">${pkg.price} <span style="font-size:14px;font-weight:600;color:var(--text-muted);">ريال</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);margin-bottom:16px;">
+          <span>⏱</span> <span>تسليم خلال <strong>${pkg.days} أيام</strong></span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+          ${pkg.features.map(f => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;"><span style="color:var(--accent);">✓</span>${f}</div>`).join('')}
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;margin-bottom:10px;" onclick="showPaymentModal(gig, gig.packages[${idx}])">
+          اطلب الآن - ${pkg.price} ريال
+        </button>
+        <button class="btn btn-ghost" style="width:100%;padding:13px;" onclick="window.location.href='chat.html'">
+          💬 تواصل مع البائع
+        </button>
+      `;
+    }
+
+    function switchImg(src) {
+      document.getElementById('main-img').src = src;
+      document.querySelectorAll('.img-thumb').forEach(t => t.classList.toggle('active', t.src.includes(src.split('?')[0].split('/').pop())));
+    }
+
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const icon = btn.querySelector('.faq-icon');
+      const isOpen = answer.style.display === 'block';
+      answer.style.display = isOpen ? 'none' : 'block';
+      icon.textContent = isOpen ? '＋' : '－';
+    }
+
+    document.getElementById('page-content').innerHTML = `
+      <!-- Breadcrumb -->
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);margin-bottom:24px;">
+        <a href="../index.html" style="color:var(--primary);">الرئيسية</a>
+        <span>←</span>
+        <a href="services.html" style="color:var(--primary);">الخدمات</a>
+        <span>←</span>
+        <span>${gig.category}</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:flex-start;">
+        <!-- LEFT -->
+        <div>
+          <!-- Title & Meta -->
+          <h1 style="font-size:clamp(18px,3vw,26px);font-weight:900;line-height:1.3;margin-bottom:16px;" class="animate-fade-in-up opacity-0">${gig.title}</h1>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;" class="animate-fade-in-up opacity-0 stagger-1">
+            <a href="profile.html?id=${gig.seller.id}" style="display:flex;align-items:center;gap:10px;">
+              <img src="${gig.seller.avatar}" class="avatar avatar-md">
+              <div>
+                <div style="font-weight:800;font-size:14px;">${gig.seller.name}</div>
+                <div style="font-size:12px;color:var(--accent);">${gig.seller.level}</div>
+              </div>
+            </a>
+            <div class="rating">${renderStars(gig.rating)}<span style="font-weight:800;font-size:14px;margin-right:6px;">${gig.rating}</span><span class="rating-count">(${gig.reviews} تقييم)</span></div>
+            <span class="badge badge-muted">🛍️ ${gig.orders} طلب</span>
+            <span class="badge badge-primary">⏱ ${gig.deliveryDays} أيام</span>
+          </div>
+
+          <!-- Main Image -->
+          <div style="border-radius:var(--radius-lg);overflow:hidden;margin-bottom:12px;position:relative;" class="animate-scale-in opacity-0">
+            <img id="main-img" src="${gig.images ? gig.images[0] : gig.image}" alt="${gig.title}" style="width:100%;aspect-ratio:16/9;object-fit:cover;">
+            <button onclick="saveGig()" id="save-btn" style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.5);color:white;border-radius:50%;width:40px;height:40px;font-size:18px;display:flex;align-items:center;justify-content:center;transition:var(--transition);" title="حفظ">🤍</button>
+          </div>
+          ${gig.images && gig.images.length > 1 ? `
+            <div style="display:flex;gap:8px;margin-bottom:24px;">
+              ${gig.images.map((img, i) => `<img src="${img}" class="img-thumb ${i===0?'active':''}" onclick="switchImg('${img}')" alt="صورة ${i+1}">`).join('')}
+            </div>` : '<div style="margin-bottom:24px;"></div>'}
+
+          <!-- About -->
+          <div class="card animate-fade-in-up opacity-0" style="margin-bottom:20px;">
+            <div style="font-size:18px;font-weight:800;margin-bottom:16px;">عن هذه الخدمة</div>
+            <p style="font-size:14px;color:var(--text-secondary);line-height:1.9;white-space:pre-line;">${gig.fullDescription}</p>
+          </div>
+
+          <!-- Tags -->
+          <div class="card animate-fade-in-up opacity-0" style="margin-bottom:20px;">
+            <div style="font-size:16px;font-weight:800;margin-bottom:12px;">الكلمات المفتاحية</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${gig.tags.map(t => `<span class="badge badge-primary">${t}</span>`).join('')}
+              <span class="badge badge-muted">${gig.category}</span>
+            </div>
+          </div>
+
+          <!-- Seller Info -->
+          <div class="card animate-fade-in-up opacity-0" style="margin-bottom:20px;">
+            <div style="font-size:18px;font-weight:800;margin-bottom:20px;">عن البائع</div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+              <img src="${gig.seller.avatar}" class="avatar avatar-2xl">
+              <div>
+                <div style="font-size:18px;font-weight:900;">${gig.seller.name}</div>
+                <div style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:6px;">${gig.seller.level}</div>
+                <div class="rating">${renderStars(gig.seller.rating)}<span style="font-weight:700;font-size:13px;margin-right:4px;">${gig.seller.rating} (${gig.seller.reviews} تقييم)</span></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+              <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px;text-align:center;">
+                <div style="font-size:20px;font-weight:900;color:var(--primary);">${gig.seller.orders || 0}+</div>
+                <div style="font-size:12px;color:var(--text-muted);">طلب مكتمل</div>
+              </div>
+              <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px;text-align:center;">
+                <div style="font-size:20px;font-weight:900;color:var(--primary);">${gig.seller.university ? 'جامعي' : 'طالب'}</div>
+                <div style="font-size:12px;color:var(--text-muted);">${gig.seller.major || 'متخصص'}</div>
+              </div>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">${gig.seller.bio || 'طالب جامعي موهوب يقدم خدمات احترافية.'}</p>
+            <a href="profile.html?id=${gig.seller.id}" class="btn btn-ghost" style="width:100%;">عرض الملف الشخصي</a>
+          </div>
+
+          <!-- FAQ -->
+          <div class="card animate-fade-in-up opacity-0" style="margin-bottom:20px;">
+            <div style="font-size:18px;font-weight:800;margin-bottom:16px;">الأسئلة الشائعة</div>
+            ${[
+              { q: 'ماذا تحتاج مني لبدء العمل؟', a: 'أحتاج إلى وصف تفصيلي للمشروع، أي مواد أو مراجع مفيدة، وطريقة التواصل المفضلة لديك.' },
+              { q: 'هل تقدم تعديلات بعد التسليم؟', a: 'نعم، أقدم التعديلات حسب ما هو محدد في الباقة المختارة. التعديلات الإضافية تُحتسب بسعر متفق عليه.' },
+              { q: 'ما هي طرق التواصل المتاحة؟', a: 'يمكن التواصل عبر نظام الرسائل الداخلي في المنصة. أنا متاح 7 أيام في الأسبوع.' },
+              { q: 'كيف يتم الدفع؟', a: 'الدفع آمن ومضمون عبر المنصة. يتم تحويل المبلغ للبائع فقط بعد موافقتك على العمل.' },
+            ].map(f => `
+              <div class="faq-item">
+                <div class="faq-q" onclick="toggleFaq(this)">
+                  <span>${f.q}</span>
+                  <span class="faq-icon" style="font-size:20px;color:var(--primary);">＋</span>
+                </div>
+                <div class="faq-a">${f.a}</div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Reviews -->
+          <div class="card animate-fade-in-up opacity-0">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+              <div style="font-size:18px;font-weight:800;">التقييمات (${gigReviews.length || REVIEWS.length})</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:32px;font-weight:900;color:var(--primary);">${gig.rating}</span>
+                <div>
+                  <div class="rating" style="font-size:18px;">${renderStars(gig.rating)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${gig.reviews} تقييم</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${(gigReviews.length ? gigReviews : REVIEWS).map(r => `
+                <div class="review-card">
+                  <div class="review-header">
+                    <img src="${r.clientAvatar}" class="avatar avatar-sm">
+                    <div style="flex:1;">
+                      <div class="review-name">${r.clientName}</div>
+                      <div class="review-date">${r.date}</div>
+                    </div>
+                    <div class="rating" style="font-size:14px;">${renderStars(r.rating)}</div>
+                  </div>
+                  <p class="review-text">${r.comment}</p>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Package selector (sticky) -->
+        <div style="position:sticky;top:calc(var(--nav-h)+16px);" class="animate-slide-right opacity-0">
+          <div class="card" style="padding:24px;">
+            <div class="pkg-tabs">
+              ${gig.packages.map((p, i) => `<div class="pkg-tab ${i===1?'active':''}" onclick="selectPkg(${i})">${p.name}</div>`).join('')}
+            </div>
+            <div id="pkg-detail"></div>
+          </div>
+
+          <!-- Trust badges -->
+          <div class="card" style="margin-top:16px;padding:16px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:12px;color:var(--text-secondary);">🔒 ضمانات UniWork</div>
+            ${['دفع آمن ومحمي','استرداد كامل إن لم ترضَ','دعم على مدار 24/7','بائعون موثوقون'].map(g => `
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:8px;">
+                <span style="color:var(--accent);">✓</span>${g}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Init
+    selectPkg(1);
+    initScrollAnimations();
+
+    function saveGig() {
+      const btn = document.getElementById('save-btn');
+      const saved = btn.textContent === '❤️';
+      btn.textContent = saved ? '🤍' : '❤️';
+      Toast.show(saved ? 'تمت إزالة الخدمة من المحفوظات' : 'تم حفظ الخدمة في المفضلة ❤️');
+    }
+  </script>
+</body>
+</html>

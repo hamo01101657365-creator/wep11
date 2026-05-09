@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الخدمات - UniWork</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <div style="padding-top:var(--nav-h);">
+    <!-- Page Header -->
+    <div style="background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:40px 24px;">
+      <div style="max-width:1200px;margin:0 auto;">
+        <h1 style="font-size:clamp(22px,4vw,36px);font-weight:900;margin-bottom:8px;">تصفح الخدمات 🛍️</h1>
+        <p style="opacity:0.85;font-size:15px;">اكتشف مئات الخدمات من طلاب موهوبين</p>
+      </div>
+    </div>
+
+    <div style="max-width:1400px;margin:0 auto;padding:28px 24px;">
+      <!-- Toolbar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <!-- Search -->
+          <div style="display:flex;align-items:center;gap:8px;background:var(--bg-input);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 14px;min-width:240px;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="search-input" placeholder="ابحث عن خدمة..." style="border:none;background:none;outline:none;font-size:14px;font-weight:500;color:var(--text-primary);width:100%;" oninput="filterGigs()">
+          </div>
+          <!-- Sort -->
+          <select class="form-input" id="sort-select" style="width:auto;padding:10px 14px;" onchange="filterGigs()">
+            <option value="featured">الأكثر تميزاً</option>
+            <option value="rating">الأعلى تقييماً</option>
+            <option value="price-low">السعر: الأقل</option>
+            <option value="price-high">السعر: الأعلى</option>
+            <option value="orders">الأكثر طلباً</option>
+          </select>
+        </div>
+        <div style="font-size:14px;color:var(--text-muted);font-weight:600;" id="results-count">
+          عرض <span id="count-num">0</span> خدمة
+        </div>
+      </div>
+
+      <div style="display:flex;gap:24px;align-items:flex-start;">
+        <!-- Sidebar Filters -->
+        <div style="width:240px;flex-shrink:0;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;position:sticky;top:calc(var(--nav-h)+16px);" id="filter-sidebar">
+          <div style="font-size:16px;font-weight:800;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+            الفلاتر
+            <button onclick="resetFilters()" style="font-size:12px;color:var(--primary);font-weight:700;">مسح الكل</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Category -->
+          <div style="margin-bottom:20px;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:12px;color:var(--text-secondary);">التصنيف</div>
+            <div id="cat-filters" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Price Range -->
+          <div style="margin-bottom:20px;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:12px;color:var(--text-secondary);">نطاق السعر (ريال)</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="number" id="price-min" class="form-input" placeholder="0" style="padding:8px 10px;font-size:13px;" oninput="filterGigs()">
+              <span style="color:var(--text-muted);">-</span>
+              <input type="number" id="price-max" class="form-input" placeholder="1000" style="padding:8px 10px;font-size:13px;" oninput="filterGigs()">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Delivery -->
+          <div style="margin-bottom:20px;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:12px;color:var(--text-secondary);">مدة التسليم</div>
+            <div id="delivery-filters" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Rating -->
+          <div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:12px;color:var(--text-secondary);">التقييم</div>
+            <div id="rating-filters" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Gigs Grid -->
+        <div style="flex:1;min-width:0;">
+          <!-- Category chips -->
+          <div class="category-chips" id="chips-row"></div>
+          <!-- Grid -->
+          <div class="gig-grid" id="gigs-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    renderNavbar('services');
+    renderFooter();
+
+    const urlP = new URLSearchParams(window.location.search);
+    let searchQ = urlP.get('q') || '';
+    let activeCategory = urlP.get('cat') || 'الكل';
+    let activeDelivery = null;
+    let activeRating = null;
+
+    if (searchQ) document.getElementById('search-input').value = searchQ;
+
+    // Build cat filters
+    const catFiltersEl = document.getElementById('cat-filters');
+    ['الكل', ...CATEGORIES.slice(1).map(c => c.name)].forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (cat === activeCategory ? ' active' : '');
+      btn.style.cssText = 'text-align:right;justify-content:flex-start;font-size:13px;padding:7px 12px;';
+      btn.textContent = cat;
+      btn.onclick = () => { activeCategory = cat; buildCatFilters(); buildChips(); filterGigs(); };
+      catFiltersEl.appendChild(btn);
+    });
+
+    function buildCatFilters() {
+      catFiltersEl.querySelectorAll('.chip').forEach((btn, i) => {
+        const cats = ['الكل', ...CATEGORIES.slice(1).map(c => c.name)];
+        btn.classList.toggle('active', cats[i] === activeCategory);
+      });
+    }
+
+    // Category chips row
+    function buildChips() {
+      const cats = ['الكل', ...CATEGORIES.slice(1).map(c => c.name)];
+      document.getElementById('chips-row').innerHTML = cats.map(cat => `
+        <button class="chip ${cat === activeCategory ? 'active' : ''}" onclick="setCat('${cat}')">${cat}</button>
+      `).join('');
+    }
+    function setCat(cat) { activeCategory = cat; buildChips(); buildCatFilters(); filterGigs(); }
+    buildChips();
+
+    // Delivery filters
+    const deliveries = [
+      { label: 'حتى يومين', max: 2 },
+      { label: 'حتى أسبوع', max: 7 },
+      { label: 'حتى أسبوعين', max: 14 },
+      { label: 'أي مدة', max: 999 },
+    ];
+    document.getElementById('delivery-filters').innerHTML = deliveries.map(d => `
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;">
+        <input type="radio" name="delivery" value="${d.max}" style="accent-color:var(--primary);" onchange="activeDelivery=${d.max};filterGigs();">
+        ${d.label}
+      </label>
+    `).join('');
+
+    // Rating filters
+    [5,4,3].forEach(r => {
+      document.getElementById('rating-filters').innerHTML += `
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;">
+          <input type="radio" name="rating" value="${r}" style="accent-color:var(--primary);" onchange="activeRating=${r};filterGigs();">
+          <span style="color:var(--warning);">${'★'.repeat(r)}${'☆'.repeat(5-r)}</span>
+          <span style="color:var(--text-muted);">${r}+</span>
+        </label>
+      `;
+    });
+
+    function resetFilters() {
+      activeCategory = 'الكل'; activeDelivery = null; activeRating = null;
+      document.getElementById('search-input').value = '';
+      document.getElementById('price-min').value = '';
+      document.getElementById('price-max').value = '';
+      document.querySelectorAll('input[name="delivery"], input[name="rating"]').forEach(r => r.checked = false);
+      buildChips(); buildCatFilters(); filterGigs();
+    }
+
+    function filterGigs() {
+      let gigs = [...GIGS];
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const pMin = +document.getElementById('price-min').value || 0;
+      const pMax = +document.getElementById('price-max').value || Infinity;
+      const sort = document.getElementById('sort-select').value;
+
+      if (q) gigs = gigs.filter(g => g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q) || g.tags.some(t => t.toLowerCase().includes(q)));
+      if (activeCategory && activeCategory !== 'الكل') gigs = gigs.filter(g => g.category === activeCategory);
+      if (pMin) gigs = gigs.filter(g => g.price >= pMin);
+      if (pMax !== Infinity) gigs = gigs.filter(g => g.price <= pMax);
+      if (activeDelivery) gigs = gigs.filter(g => g.deliveryDays <= activeDelivery);
+      if (activeRating) gigs = gigs.filter(g => g.rating >= activeRating);
+
+      if (sort === 'rating') gigs.sort((a,b) => b.rating - a.rating);
+      else if (sort === 'price-low') gigs.sort((a,b) => a.price - b.price);
+      else if (sort === 'price-high') gigs.sort((a,b) => b.price - a.price);
+      else if (sort === 'orders') gigs.sort((a,b) => b.orders - a.orders);
+      else gigs.sort((a,b) => b.featured - a.featured);
+
+      document.getElementById('count-num').textContent = gigs.length;
+
+      const grid = document.getElementById('gigs-grid');
+      if (!gigs.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🔍</div>
+            <div class="empty-title">لا توجد نتائج</div>
+            <div class="empty-text">جرب كلمات بحث مختلفة أو غير الفلاتر</div>
+            <button class="btn btn-primary" onclick="resetFilters()">مسح الفلاتر</button>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = gigs.map((g, i) => renderGigCard(g, i)).join('');
+      initScrollAnimations();
+    }
+
+    filterGigs();
+
+    // Responsive: hide sidebar on mobile
+    if (window.innerWidth < 768) {
+      document.getElementById('filter-sidebar').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

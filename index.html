@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniWork - منصة الطلاب للعمل الحر</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top: calc(var(--nav-h) + 60px);">
+    <h1 class="hero-title animate-fade-in-up opacity-0">
+      اكتشف مواهب طلاب الجامعات 🎓
+    </h1>
+    <p class="hero-subtitle animate-fade-in-up opacity-0 stagger-2">
+      منصة تربط بين الطلاب الموهوبين والعملاء. احصل على خدمات احترافية بأسعار مناسبة أو قدم مهاراتك واكسب دخلاً.
+    </p>
+    <div class="hero-search animate-fade-in-up opacity-0 stagger-3">
+      <input type="text" id="hero-search" placeholder="ابحث عن تصميم، برمجة، تسويق..." onkeydown="heroSearch(event)">
+      <button class="btn btn-primary" onclick="doHeroSearch()" style="flex-shrink:0;">ابحث الآن</button>
+    </div>
+    <div class="hero-tags animate-fade-in-up opacity-0 stagger-4">
+      <span class="hero-tag" onclick="goToCategory('تطوير الويب')">💻 تطوير الويب</span>
+      <span class="hero-tag" onclick="goToCategory('تصميم جرافيك')">🎨 تصميم جرافيك</span>
+      <span class="hero-tag" onclick="goToCategory('بيانات وذكاء اصطناعي')">🤖 ذكاء اصطناعي</span>
+      <span class="hero-tag" onclick="goToCategory('تسويق رقمي')">📣 تسويق رقمي</span>
+      <span class="hero-tag" onclick="goToCategory('تصميم UI/UX')">📱 UI/UX</span>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-banner animate-fade-in-up opacity-0">
+    <div class="stat-item">
+      <span class="stat-number" id="stat1">0</span>
+      <span class="stat-label">طالب مسجل</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="stat2">0</span>
+      <span class="stat-label">خدمة متاحة</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="stat3">0</span>
+      <span class="stat-label">طلب مكتمل</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="stat4">0</span>
+      <span class="stat-label">عميل سعيد</span>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section" style="max-width:1400px;margin:0 auto;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">تصفح حسب التخصص</div>
+        <div class="section-subtitle">اعثر على الخبير المناسب لمشروعك</div>
+      </div>
+    </div>
+    <div class="scroll-row" id="categories-row"></div>
+  </section>
+
+  <!-- FEATURED GIGS -->
+  <section class="section" style="max-width:1400px;margin:0 auto;padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">خدمات مميزة ⭐</div>
+        <div class="section-subtitle">الأعلى تقييماً على المنصة</div>
+      </div>
+      <a href="pages/services.html" class="btn btn-ghost btn-sm">عرض الكل ←</a>
+    </div>
+    <div class="gig-grid" id="featured-gigs"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background:var(--bg-card);margin-top:24px;">
+    <div style="max-width:1000px;margin:0 auto;">
+      <div class="section-header" style="justify-content:center;text-align:center;display:block;margin-bottom:40px;">
+        <div class="section-title">كيف يعمل UniWork؟</div>
+        <div class="section-subtitle">ثلاث خطوات بسيطة للبدء</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;" id="how-steps"></div>
+    </div>
+  </section>
+
+  <!-- ALL GIGS -->
+  <section class="section" style="max-width:1400px;margin:0 auto;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">جميع الخدمات</div>
+        <div class="section-subtitle">اكتشف مئات الخدمات من طلاب موهوبين</div>
+      </div>
+    </div>
+    <div class="category-chips" id="filter-chips"></div>
+    <div class="gig-grid" id="all-gigs"></div>
+  </section>
+
+  <!-- TOP STUDENTS -->
+  <section class="section" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="section-header" style="margin-bottom:32px;">
+        <div>
+          <div class="section-title" style="color:white;">أفضل الطلاب 🏆</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:14px;">الأعلى تقييماً والأكثر طلباً</div>
+        </div>
+        <a href="pages/services.html" class="btn" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);">عرض الكل</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;" id="top-students"></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="text-align:center;max-width:700px;margin:0 auto;">
+    <div style="font-size:48px;margin-bottom:16px;">🚀</div>
+    <div class="section-title" style="margin-bottom:12px;">هل أنت طالب موهوب؟</div>
+    <p style="color:var(--text-secondary);font-size:15px;margin-bottom:28px;">انضم إلى آلاف الطلاب واكسب دخلاً من مهاراتك بينما تكمل دراستك. المنصة مجانية ١٠٠%.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <a href="pages/login.html?mode=register" class="btn btn-primary btn-xl">ابدأ الآن مجاناً 🎯</a>
+      <a href="pages/services.html" class="btn btn-ghost btn-xl">تصفح الخدمات</a>
+    </div>
+  </section>
+
+  <div id="footer-root"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderNavbar('home');
+    renderFooter();
+
+    function heroSearch(e) { if (e.key === 'Enter') doHeroSearch(); }
+    function doHeroSearch() {
+      const q = document.getElementById('hero-search').value.trim();
+      if (q) window.location.href = `pages/services.html?q=${encodeURIComponent(q)}`;
+    }
+    function goToCategory(cat) {
+      window.location.href = `pages/services.html?cat=${encodeURIComponent(cat)}`;
+    }
+
+    // Animated counters
+    function animateCounter(el, target, suffix = '') {
+      let start = 0;
+      const duration = 2000;
+      const step = target / (duration / 16);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) { start = target; clearInterval(timer); }
+        el.textContent = Math.floor(start).toLocaleString('ar') + suffix;
+      }, 16);
+    }
+
+    const statsObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          animateCounter(document.getElementById('stat1'), 1248);
+          animateCounter(document.getElementById('stat2'), 847);
+          animateCounter(document.getElementById('stat3'), 5632);
+          animateCounter(document.getElementById('stat4'), 3891);
+          statsObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    statsObserver.observe(document.querySelector('.stats-banner'));
+
+    // Render categories
+    const categoriesRow = document.getElementById('categories-row');
+    CATEGORIES.forEach(cat => {
+      categoriesRow.innerHTML += `
+        <div onclick="goToCategory('${cat.name}')" style="flex-shrink:0;background:var(--bg-card);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;text-align:center;cursor:pointer;transition:var(--transition);min-width:150px;" class="card-hover">
+          <div style="font-size:32px;margin-bottom:10px;">${cat.icon}</div>
+          <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${cat.name}</div>
+          <div style="font-size:12px;color:var(--text-muted)">${cat.count} خدمة</div>
+        </div>
+      `;
+    });
+
+    // Featured gigs
+    const featuredGigs = GIGS.filter(g => g.featured);
+    document.getElementById('featured-gigs').innerHTML = featuredGigs.map((g, i) => renderGigCard(g, i)).join('');
+
+    // How it works
+    const steps = [
+      { icon: '🔍', title: 'تصفح الخدمات', desc: 'ابحث عبر مئات الخدمات المقدمة من طلاب موهوبين في تخصصات متعددة.', color: 'rgba(99,102,241,0.1)' },
+      { icon: '🤝', title: 'تواصل واطلب', desc: 'تحدث مع البائع، اختر الباقة المناسبة، وأتم الطلب بسهولة وأمان.', color: 'rgba(16,185,129,0.1)' },
+      { icon: '⭐', title: 'احصل على النتيجة', desc: 'استلم عملك في الوقت المحدد وقيّم تجربتك لمساعدة الآخرين.', color: 'rgba(245,158,11,0.1)' },
+    ];
+    document.getElementById('how-steps').innerHTML = steps.map((s, i) => `
+      <div class="card card-hover animate-fade-in-up opacity-0 stagger-${i+1}" style="text-align:center;padding:32px 24px;">
+        <div style="width:70px;height:70px;border-radius:50%;background:${s.color};display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 20px;">
+          ${s.icon}
+        </div>
+        <div style="font-size:28px;font-weight:900;color:var(--primary);margin-bottom:8px;">${i + 1}.</div>
+        <div style="font-size:17px;font-weight:800;margin-bottom:10px;">${s.title}</div>
+        <div style="font-size:14px;color:var(--text-secondary);line-height:1.7;">${s.desc}</div>
+      </div>
+    `).join('');
+
+    // Filter chips + all gigs
+    let activeFilter = 'الكل';
+    function renderAllGigs(filter = 'الكل') {
+      const filtered = filter === 'الكل' ? GIGS : GIGS.filter(g => g.category === filter);
+      document.getElementById('all-gigs').innerHTML = filtered.length
+        ? filtered.map((g, i) => renderGigCard(g, i)).join('')
+        : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-title">لا توجد خدمات</div><div class="empty-text">جرب تصفية مختلفة</div></div>`;
+      initScrollAnimations();
+    }
+
+    const chipsContainer = document.getElementById('filter-chips');
+    const chipCats = ['الكل', ...CATEGORIES.slice(1).map(c => c.name)];
+    function renderChips() {
+      chipsContainer.innerHTML = chipCats.map(cat => `
+        <button class="chip ${cat === activeFilter ? 'active' : ''}" onclick="filterGigs('${cat}')">${cat}</button>
+      `).join('');
+    }
+    function filterGigs(cat) {
+      activeFilter = cat;
+      renderChips();
+      renderAllGigs(cat);
+    }
+    renderChips();
+    renderAllGigs();
+
+    // Top students
+    document.getElementById('top-students').innerHTML = USERS.filter(u => u.type === 'student').map((u, i) => `
+      <div class="card animate-fade-in-up opacity-0 stagger-${i+1}" style="text-align:center;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(8px);cursor:pointer;" onclick="window.location='pages/profile.html?id=${u.id}'">
+        <img src="${u.avatar}" class="avatar avatar-xl" style="margin:0 auto 12px;border-color:rgba(255,255,255,0.3);">
+        <div style="font-weight:800;font-size:15px;color:white;">${u.name}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.7);margin:4px 0;">${u.major}</div>
+        <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,0.2);border-radius:99px;padding:4px 10px;margin:8px 0;">
+          <span style="color:#fbbf24;font-size:14px;">★</span>
+          <span style="font-weight:800;font-size:13px;color:white;">${u.rating}</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.6);">(${u.reviews})</span>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.6);">${u.orders} طلب مكتمل</div>
+      </div>
+    `).join('');
+
+    initScrollAnimations();
+  </script>
+</body>
+</html>

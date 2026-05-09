@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - UniWork</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card animate-scale-in opacity-0">
+      <div class="auth-logo">UniWork<span style="color:var(--accent)">.</span></div>
+      <div class="auth-tagline">منصة طلاب الجامعات للعمل الحر</div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">تسجيل الدخول</div>
+        <div class="auth-tab" id="tab-register" onclick="switchTab('register')">إنشاء حساب</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="form-login">
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني أو اسم المستخدم</label>
+          <input type="text" class="form-input" id="login-email" placeholder="example@university.edu.sa">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;justify-content:space-between;">
+            كلمة المرور
+            <a href="#" style="color:var(--primary);font-size:12px;">نسيت كلمة المرور؟</a>
+          </label>
+          <div style="position:relative;">
+            <input type="password" class="form-input" id="login-pass" placeholder="••••••••" style="padding-left:44px;">
+            <button onclick="togglePass('login-pass')" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:18px;">👁</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
+          <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--primary);">
+          <label for="remember" style="font-size:13px;font-weight:600;color:var(--text-secondary);">تذكرني</label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;font-size:15px;padding:13px;" onclick="handleLogin()">
+          تسجيل الدخول 🚀
+        </button>
+        <div class="auth-divider">أو</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-ghost" style="width:100%;gap:10px;" onclick="demoLogin('student')">
+            <span>🎓</span> دخول تجريبي كـ طالب
+          </button>
+          <button class="btn btn-ghost" style="width:100%;gap:10px;" onclick="demoLogin('client')">
+            <span>💼</span> دخول تجريبي كـ عميل
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="form-register" style="display:none;">
+        <div style="margin-bottom:20px;">
+          <div class="form-label" style="margin-bottom:12px;">أنا...</div>
+          <div class="user-type-cards">
+            <div class="user-type-card" id="type-student" onclick="selectType('student')">
+              <div class="user-type-icon">🎓</div>
+              <div class="user-type-title">طالب</div>
+              <div class="user-type-desc">أريد تقديم خدمات وكسب دخل</div>
+            </div>
+            <div class="user-type-card" id="type-client" onclick="selectType('client')">
+              <div class="user-type-icon">💼</div>
+              <div class="user-type-title">عميل</div>
+              <div class="user-type-desc">أريد الحصول على خدمات</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">الاسم الأول</label>
+            <input type="text" class="form-input" id="reg-first" placeholder="محمد">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الاسم الأخير</label>
+            <input type="text" class="form-input" id="reg-last" placeholder="الأحمدي">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم المستخدم</label>
+          <div style="position:relative;">
+            <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-weight:700;font-size:14px;">@</span>
+            <input type="text" class="form-input" id="reg-user" placeholder="m_ahmadi" style="padding-right:36px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني الجامعي</label>
+          <input type="email" class="form-input" id="reg-email" placeholder="name@university.edu.sa">
+        </div>
+        <div id="student-fields">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label class="form-label">الجامعة</label>
+              <select class="form-input" id="reg-uni">
+                <option value="">اختر الجامعة</option>
+                <option>جامعة الملك عبدالله</option>
+                <option>جامعة الملك سعود</option>
+                <option>جامعة الأميرة نورة</option>
+                <option>جامعة طيبة</option>
+                <option>جامعة الملك فهد</option>
+                <option>أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">التخصص</label>
+              <input type="text" class="form-input" id="reg-major" placeholder="هندسة برمجيات">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور</label>
+          <div style="position:relative;">
+            <input type="password" class="form-input" id="reg-pass" placeholder="8 أحرف على الأقل" style="padding-left:44px;" oninput="checkPassStrength(this.value)">
+            <button onclick="togglePass('reg-pass')" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:18px;">👁</button>
+          </div>
+          <div id="pass-strength" style="margin-top:8px;display:none;">
+            <div style="display:flex;gap:4px;margin-bottom:4px;">
+              <div class="pass-bar" style="flex:1;height:4px;border-radius:99px;background:var(--border);transition:background 0.3s;"></div>
+              <div class="pass-bar" style="flex:1;height:4px;border-radius:99px;background:var(--border);transition:background 0.3s;"></div>
+              <div class="pass-bar" style="flex:1;height:4px;border-radius:99px;background:var(--border);transition:background 0.3s;"></div>
+              <div class="pass-bar" style="flex:1;height:4px;border-radius:99px;background:var(--border);transition:background 0.3s;"></div>
+            </div>
+            <div id="pass-label" style="font-size:11px;font-weight:700;"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:20px;">
+          <input type="checkbox" id="terms" style="width:16px;height:16px;margin-top:2px;accent-color:var(--primary);flex-shrink:0;">
+          <label for="terms" style="font-size:13px;font-weight:600;color:var(--text-secondary);line-height:1.6;">
+            أوافق على <a href="#" style="color:var(--primary);">شروط الاستخدام</a> و<a href="#" style="color:var(--primary);">سياسة الخصوصية</a>
+          </label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;font-size:15px;padding:13px;" onclick="handleRegister()">
+          إنشاء حسابي مجاناً 🎉
+        </button>
+      </div>
+
+      <div style="text-align:center;margin-top:24px;font-size:13px;color:var(--text-muted);">
+        <span id="switch-text">ليس لديك حساب؟</span>
+        <a href="#" id="switch-link" style="color:var(--primary);font-weight:700;margin-right:4px;" onclick="switchTabFromLink()">إنشاء حساب</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="navbar-root" style="display:none;"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    ThemeManager.init();
+
+    // Check URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'register') switchTab('register');
+
+    let selectedType = 'student';
+
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-register').classList.toggle('active', !isLogin);
+      document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('switch-text').textContent = isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟';
+      document.getElementById('switch-link').textContent = isLogin ? 'إنشاء حساب' : 'تسجيل الدخول';
+    }
+
+    function switchTabFromLink() {
+      const isLoginActive = document.getElementById('tab-login').classList.contains('active');
+      switchTab(isLoginActive ? 'register' : 'login');
+      return false;
+    }
+
+    function selectType(type) {
+      selectedType = type;
+      document.getElementById('type-student').classList.toggle('selected', type === 'student');
+      document.getElementById('type-client').classList.toggle('selected', type === 'client');
+      document.getElementById('student-fields').style.display = type === 'student' ? 'block' : 'none';
+    }
+    selectType('student');
+
+    function togglePass(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function checkPassStrength(val) {
+      const wrap = document.getElementById('pass-strength');
+      const bars = wrap.querySelectorAll('.pass-bar');
+      const label = document.getElementById('pass-label');
+      if (!val) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ['#ef4444','#f59e0b','#3b82f6','#10b981'];
+      const labels = ['ضعيفة','متوسطة','جيدة','قوية'];
+      bars.forEach((b, i) => b.style.background = i < score ? colors[score-1] : 'var(--border)');
+      label.textContent = labels[score-1] || '';
+      label.style.color = colors[score-1] || '';
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      if (!email || !pass) { Toast.show('يرجى ملء جميع الحقول', 'error'); return; }
+
+      // Simulate login
+      const btn = event.target;
+      btn.textContent = 'جاري التحقق...';
+      btn.disabled = true;
+      setTimeout(() => {
+        const mockUser = { ...USERS[0], email };
+        Auth.login(mockUser);
+        Toast.show('تم تسجيل الدخول بنجاح! 🎉');
+        setTimeout(() => window.location.href = '../pages/student-dashboard.html', 800);
+      }, 1200);
+    }
+
+    function demoLogin(type) {
+      const user = type === 'student' ? USERS[0] : USERS[4] || { ...USERS[0], type: 'client', name: 'عمر الشمري' };
+      Auth.login(user);
+      Toast.show(`تم الدخول كـ ${type === 'student' ? 'طالب' : 'عميل'} 🎉`);
+      setTimeout(() => {
+        window.location.href = type === 'student' ? '../pages/student-dashboard.html' : '../pages/client-dashboard.html';
+      }, 800);
+    }
+
+    function handleRegister() {
+      const first = document.getElementById('reg-first').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const terms = document.getElementById('terms').checked;
+
+      if (!first || !email || !pass) { Toast.show('يرجى ملء جميع الحقول المطلوبة', 'error'); return; }
+      if (!terms) { Toast.show('يرجى الموافقة على الشروط أولاً', 'warning'); return; }
+      if (pass.length < 8) { Toast.show('كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'error'); return; }
+
+      const btn = event.target;
+      btn.textContent = 'جاري إنشاء الحساب...';
+      btn.disabled = true;
+      setTimeout(() => {
+        const newUser = {
+          id: Date.now(), name: first + ' ' + (document.getElementById('reg-last').value || ''),
+          username: document.getElementById('reg-user').value || 'user_' + Date.now(),
+          email, type: selectedType,
+          avatar: `https://randomuser.me/api/portraits/${selectedType === 'student' ? 'men' : 'women'}/${Math.floor(Math.random()*70)+1}.jpg`,
+          level: 'بائع جديد', rating: 0, reviews: 0, orders: 0
+        };
+        Auth.login(newUser);
+        Toast.show('تم إنشاء حسابك بنجاح! مرحباً بك 🎉');
+        setTimeout(() => {
+          window.location.href = selectedType === 'student' ? '../pages/student-dashboard.html' : '../pages/client-dashboard.html';
+        }, 900);
+      }, 1500);
+    }
+
+    // Animate card in
+    setTimeout(() => document.querySelector('.auth-card').classList.remove('opacity-0'), 50);
+  </script>
+</body>
+</html>

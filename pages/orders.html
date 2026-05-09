@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الطلبات - UniWork</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .timeline { display:flex;flex-direction:column;gap:0;position:relative;padding-right:24px; }
+    .timeline::before { content:'';position:absolute;right:7px;top:0;bottom:0;width:2px;background:var(--border); }
+    .timeline-item { position:relative;padding-bottom:20px; }
+    .timeline-dot { position:absolute;right:-21px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:var(--bg-card);z-index:1;transition:var(--transition); }
+    .timeline-dot.done { background:var(--accent);border-color:var(--accent); }
+    .timeline-dot.active { background:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,102,241,0.15); }
+    .timeline-text { font-size:13px;font-weight:600;color:var(--text-secondary); }
+    .timeline-text.done { color:var(--accent); }
+    .timeline-text.active { color:var(--primary);font-weight:800; }
+    .timeline-date { font-size:11px;color:var(--text-muted);margin-top:2px; }
+    .order-detail-grid { display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:flex-start; }
+    @media(max-width:768px) { .order-detail-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <div style="padding-top:var(--nav-h);">
+    <div style="max-width:1200px;margin:0 auto;padding:28px 24px;">
+      <div id="view-list">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 style="font-size:22px;font-weight:900;">الطلبات 📦</h1>
+            <p style="font-size:13px;color:var(--text-muted);">تابع جميع طلباتك في مكان واحد</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select class="form-input" id="sort-orders" style="width:auto;padding:8px 14px;font-size:13px;" onchange="renderOrders()">
+              <option value="date">الأحدث أولاً</option>
+              <option value="price">السعر: الأعلى</option>
+              <option value="status">حسب الحالة</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Status tabs -->
+        <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="status-tabs">
+          <button class="chip active" onclick="setStatus('all',this)">الكل <span class="badge badge-primary" style="margin-right:4px;">5</span></button>
+          <button class="chip" onclick="setStatus('pending',this)">⏳ معلق <span class="badge badge-warning" style="margin-right:4px;">2</span></button>
+          <button class="chip" onclick="setStatus('in_progress',this)">🔄 جاري <span class="badge badge-info" style="margin-right:4px;">1</span></button>
+          <button class="chip" onclick="setStatus('completed',this)">✅ مكتمل <span class="badge badge-accent" style="margin-right:4px;">2</span></button>
+        </div>
+
+        <!-- Orders list -->
+        <div id="orders-list"></div>
+      </div>
+
+      <!-- ORDER DETAIL VIEW -->
+      <div id="view-detail" style="display:none;">
+        <button onclick="showList()" class="btn btn-ghost btn-sm" style="margin-bottom:20px;">→ العودة للطلبات</button>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    renderNavbar('orders');
+    renderFooter();
+
+    let currentStatus = 'all';
+
+    function setStatus(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('#status-tabs .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderOrders();
+    }
+
+    function renderOrders() {
+      let orders = currentStatus === 'all' ? ORDERS : ORDERS.filter(o => o.status === currentStatus);
+      const sort = document.getElementById('sort-orders').value;
+      if (sort === 'price') orders.sort((a,b) => b.price - a.price);
+      else if (sort === 'status') orders.sort((a,b) => a.status.localeCompare(b.status));
+
+      if (!orders.length) {
+        document.getElementById('orders-list').innerHTML = `
+          <div class="empty-state"><div class="empty-icon">📦</div>
+          <div class="empty-title">لا توجد طلبات</div>
+          <div class="empty-text">لم يتم العثور على طلبات بهذه الحالة</div>
+          <a href="services.html" class="btn btn-primary">تصفح الخدمات</a></div>`;
+        return;
+      }
+
+      document.getElementById('orders-list').innerHTML = orders.map(o => `
+        <div class="order-card animate-fade-in-up opacity-0" onclick="showDetail(${o.id.replace('ORD-','')})" style="margin-bottom:12px;cursor:pointer;">
+          <img src="${o.gig.image}" class="order-img">
+          <div class="order-info">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span style="font-size:12px;font-weight:800;color:var(--text-muted);">${o.id}</span>
+              <span class="badge ${statusBadge(o.status)}">${statusLabel(o.status)}</span>
+            </div>
+            <div class="order-title">${o.gig.title}</div>
+            <div class="order-meta">
+              <img src="${o.seller.avatar}" class="avatar avatar-sm" style="display:inline;vertical-align:middle;margin-left:4px;">
+              ${o.seller.name} · الباقة: ${o.package}
+            </div>
+            ${o.status === 'in_progress' ? `
+              <div style="margin-top:10px;max-width:300px;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px;">
+                  <span>التقدم</span><span>60%</span>
+                </div>
+                <div style="height:5px;background:var(--bg-input);border-radius:99px;overflow:hidden;">
+                  <div style="height:100%;width:60%;background:linear-gradient(to left,var(--primary),var(--secondary));border-radius:99px;"></div>
+                </div>
+              </div>` : ''}
+          </div>
+          <div style="text-align:left;flex-shrink:0;">
+            <div class="order-price">${o.price} ريال</div>
+            <div class="order-date">📅 ${o.deliveryDate}</div>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();window.location.href='chat.html'">💬 تواصل</button>
+              ${o.status === 'completed' ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openReviewModal('${o.id}')">⭐ تقييم</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      initScrollAnimations();
+    }
+
+    function statusBadge(s) {
+      return s === 'completed' ? 'badge-accent' : s === 'in_progress' ? 'badge-info' : s === 'pending' ? 'badge-warning' : 'badge-danger';
+    }
+    function statusLabel(s) {
+      return s === 'completed' ? '✅ مكتمل' : s === 'in_progress' ? '🔄 جاري' : s === 'pending' ? '⏳ معلق' : '❌ ملغي';
+    }
+
+    function showDetail(num) {
+      const id = `ORD-00${num}`;
+      const order = ORDERS.find(o => o.id === id) || ORDERS[0];
+      document.getElementById('view-list').style.display = 'none';
+      document.getElementById('view-detail').style.display = 'block';
+
+      const steps = [
+        { label: 'تم الطلب', date: order.startDate, done: true, active: false },
+        { label: 'تأكيد البائع', date: order.startDate, done: true, active: false },
+        { label: 'جاري التنفيذ', date: 'في التقدم', done: order.status !== 'pending', active: order.status === 'in_progress' },
+        { label: 'المراجعة والتسليم', date: order.deliveryDate, done: order.status === 'completed', active: false },
+        { label: 'مكتمل', date: order.status === 'completed' ? order.deliveryDate : '-', done: order.status === 'completed', active: false },
+      ];
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="order-detail-grid">
+          <div>
+            <!-- Order Header -->
+            <div class="card" style="margin-bottom:20px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="flex:1;">
+                  <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">رقم الطلب</div>
+                  <div style="font-size:18px;font-weight:900;color:var(--primary);">${order.id}</div>
+                </div>
+                <span class="badge ${statusBadge(order.status)}" style="font-size:14px;padding:8px 16px;">${statusLabel(order.status)}</span>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px 16px;flex:1;min-width:120px;">
+                  <div style="font-size:11px;color:var(--text-muted);">المبلغ</div>
+                  <div style="font-size:20px;font-weight:900;color:var(--primary);">${order.price} ريال</div>
+                </div>
+                <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px 16px;flex:1;min-width:120px;">
+                  <div style="font-size:11px;color:var(--text-muted);">تاريخ البداية</div>
+                  <div style="font-size:15px;font-weight:800;">${order.startDate}</div>
+                </div>
+                <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px 16px;flex:1;min-width:120px;">
+                  <div style="font-size:11px;color:var(--text-muted);">تاريخ التسليم</div>
+                  <div style="font-size:15px;font-weight:800;">${order.deliveryDate}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gig info -->
+            <div class="card" style="margin-bottom:20px;">
+              <div style="font-weight:800;font-size:15px;margin-bottom:14px;">تفاصيل الخدمة</div>
+              <div style="display:flex;gap:14px;align-items:flex-start;">
+                <img src="${order.gig.image}" style="width:80px;height:60px;border-radius:var(--radius);object-fit:cover;flex-shrink:0;">
+                <div>
+                  <div style="font-weight:800;font-size:15px;margin-bottom:6px;">${order.gig.title}</div>
+                  <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${order.gig.description}</div>
+                  <span class="badge badge-primary">الباقة: ${order.package}</span>
+                </div>
+              </div>
+              ${order.notes ? `<div style="margin-top:14px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:var(--radius);padding:12px;">
+                <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:4px;">ملاحظات الطلب</div>
+                <div style="font-size:13px;color:var(--text-secondary);">${order.notes}</div>
+              </div>` : ''}
+            </div>
+
+            <!-- Chat preview -->
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                <div style="font-weight:800;font-size:15px;">المحادثة 💬</div>
+                <a href="chat.html" class="btn btn-ghost btn-sm">فتح الدردشة</a>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="msg received">
+                  <img src="${order.seller.avatar}" class="avatar avatar-sm">
+                  <div>
+                    <div class="msg-bubble">مرحباً! تلقيت طلبك وسأبدأ العمل خلال 24 ساعة. هل لديك أي استفسارات؟</div>
+                    <div class="msg-time">${order.startDate}</div>
+                  </div>
+                </div>
+                <div class="msg sent">
+                  <img src="${order.client.avatar}" class="avatar avatar-sm">
+                  <div>
+                    <div class="msg-bubble">شكراً! أرجو أن تهتم بتفاصيل التصميم التي ذكرتها.</div>
+                    <div class="msg-time">${order.startDate}</div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px;">
+                <input type="text" class="form-input" placeholder="اكتب رسالة..." id="quick-msg" style="flex:1;" onkeydown="if(event.key==='Enter')sendQuickMsg()">
+                <button class="btn btn-primary" onclick="sendQuickMsg()">إرسال</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div>
+            <!-- Timeline -->
+            <div class="card" style="margin-bottom:16px;">
+              <div style="font-weight:800;font-size:15px;margin-bottom:16px;">مراحل الطلب</div>
+              <div class="timeline">
+                ${steps.map(s => `
+                  <div class="timeline-item">
+                    <div class="timeline-dot ${s.done?'done':s.active?'active':''}"></div>
+                    <div class="timeline-text ${s.done?'done':s.active?'active':''}">${s.label}</div>
+                    <div class="timeline-date">${s.date}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Seller card -->
+            <div class="card" style="margin-bottom:16px;">
+              <div style="font-weight:800;font-size:14px;margin-bottom:12px;">معلومات البائع</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <img src="${order.seller.avatar}" class="avatar avatar-md">
+                <div>
+                  <div style="font-weight:800;">${order.seller.name}</div>
+                  <div style="font-size:12px;color:var(--accent);">${order.seller.level}</div>
+                </div>
+              </div>
+              <a href="chat.html" class="btn btn-ghost" style="width:100%;margin-bottom:8px;">💬 راسله الآن</a>
+              <a href="profile.html?id=${order.seller.id}" class="btn btn-ghost" style="width:100%;">👤 عرض الملف</a>
+            </div>
+
+            <!-- Actions -->
+            ${order.status === 'completed' ? `
+              <div class="card" style="background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.2);">
+                <div style="font-weight:800;font-size:14px;margin-bottom:12px;color:var(--accent);">✅ تم إتمام الطلب!</div>
+                <button class="btn btn-accent" style="width:100%;" onclick="openReviewModal('${order.id}')">⭐ قيّم هذه الخدمة</button>
+              </div>` :
+              order.status === 'in_progress' ? `
+              <div class="card">
+                <div style="font-weight:800;font-size:14px;margin-bottom:8px;">جاري التنفيذ 🔄</div>
+                <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">سيتم التسليم في ${order.deliveryDate}</div>
+                <button class="btn btn-ghost" style="width:100%;color:var(--danger);border-color:var(--danger);" onclick="Toast.show('تم إرسال طلب التمديد','info')">طلب تمديد</button>
+              </div>` : ''}
+          </div>
+        </div>
+      `;
+      initScrollAnimations();
+    }
+
+    function showList() {
+      document.getElementById('view-list').style.display = 'block';
+      document.getElementById('view-detail').style.display = 'none';
+    }
+
+    function sendQuickMsg() {
+      const input = document.getElementById('quick-msg');
+      if (!input || !input.value.trim()) return;
+      Toast.show('تم إرسال رسالتك! 💬');
+      input.value = '';
+    }
+
+    function openReviewModal(orderId) {
+      let rating = 5;
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">قيّم الخدمة ⭐</div>
+          <button onclick="closeModal()" style="font-size:22px;color:var(--text-muted);line-height:1;">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="text-align:center;margin-bottom:20px;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">ما تقييمك للخدمة؟</div>
+            <div style="display:flex;justify-content:center;gap:8px;" id="star-rating">
+              ${[1,2,3,4,5].map(i => `<button onclick="setRating(${i})" class="star-btn" style="font-size:36px;color:${i<=5?'#f59e0b':'#d1d5db'};transition:transform 0.15s;" onmouseover="hoverRating(${i})" onmouseout="hoverRating(0)">★</button>`).join('')}
+            </div>
+            <div id="rating-label" style="font-size:14px;font-weight:700;color:var(--warning);margin-top:8px;">ممتاز!</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تعليقك</label>
+            <textarea class="form-input" id="review-text" rows="4" placeholder="شارك تجربتك مع الآخرين..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary btn-lg" onclick="submitReview()">إرسال التقييم ⭐</button>
+          <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+
+    let currentRating = 5;
+    function setRating(r) {
+      currentRating = r;
+      updateStars(r);
+    }
+    function hoverRating(r) {
+      if (r > 0) updateStars(r);
+      else updateStars(currentRating);
+    }
+    function updateStars(r) {
+      const labels = ['', 'سيء 😞', 'مقبول 😐', 'جيد 🙂', 'رائع 😊', 'ممتاز! 🤩'];
+      document.querySelectorAll('.star-btn').forEach((btn, i) => {
+        btn.style.color = i < r ? '#f59e0b' : '#d1d5db';
+        btn.style.transform = i < r ? 'scale(1.1)' : 'scale(1)';
+      });
+      const lbl = document.getElementById('rating-label');
+      if (lbl) lbl.textContent = labels[r] || '';
+    }
+    function submitReview() {
+      Toast.show('شكراً على تقييمك! ⭐');
+      closeModal();
+    }
+
+    renderOrders();
+  </script>
+</body>
+</html>
